@@ -5,9 +5,11 @@ Tape les flèches en rythme contre Ruby (et son gros baffle) sur trois chansons 
 
 Inspiré de l'esprit des jeux de rythme type *Friday Night Funkin'*. Projet fan original, non affilié à The Funkin' Crew.
 
+Menu style FNF : fond rose avec croquis, logo graffiti « FREEBUFF FUNKIN' », liste verticale JOUER / CHANSONS / OPTIONS / CRÉDITS, icônes de personnages et pied de page version.
+
 ## Jouer
 
-- En ligne : https://freebuff-night-funkin.freebuff.site
+- En ligne : https://night-funkin-2qcmmh.freebuff.site
 - En local :
 
 ```bash
