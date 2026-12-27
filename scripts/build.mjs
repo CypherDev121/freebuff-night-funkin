@@ -35,6 +35,7 @@ async function buildJs(outfile) {
     await esbuild.build({
       entryPoints: [path.join(src, 'game.js')],
       outfile,
+      bundle: true,
       minify: true,
       target: 'es2020',
       legalComments: 'none',
@@ -70,6 +71,7 @@ await writeFile(path.join(out, 'index.html'), minHtml(await readFile(path.join(s
 await writeFile(path.join(out, 'style.css'), minCss(await readFile(path.join(src, 'style.css'), 'utf8')));
 await writeFile(path.join(out, 'favicon.svg'), minSvg(await readFile(path.join(src, 'favicon.svg'), 'utf8')));
 await writeFile(path.join(out, 'menu-bg.svg'), minSvg(await readFile(path.join(src, 'menu-bg.svg'), 'utf8')));
+try { await writeFile(path.join(out, 'og.jpg'), await readFile(path.join(src, 'og.jpg'))); } catch (e) { console.warn('og.jpg absent (image Discord)'); }
 await writeFile(path.join(out, 'manifest.webmanifest'), JSON.stringify(JSON.parse(await readFile(path.join(src, 'manifest.webmanifest'), 'utf8'))));
 
 console.log('Build OK ->', out);

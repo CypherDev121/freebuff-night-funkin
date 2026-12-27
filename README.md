@@ -27,9 +27,25 @@ npm run dev
 | Pause / reprendre | `Échap` |
 | Mobile | Boutons tactiles en bas de l'écran |
 
+## Langues
+
+- Site en **anglais par défaut**.
+- **Français** disponible dans **Options → Language** (boutons EN / FR), choix mémorisé.
+
+## Multijoueur (Community)
+
+- Menu **COMMUNITY** : créer un salon (code à 4 caractères) ou rejoindre un salon avec un code.
+- Salon en direct via **Freebuff Sites realtime** : liste des joueurs (présence), choix de la chanson par l'hôte, bouton **START VS**.
+- Tous les joueurs du salon lancent la même chanson en même temps et voient le score des autres en direct (panneau **VS ROOM** en haut à droite), puis le classement **VS RESULTS** à la fin.
+- Salons publics et anonymes (pas de compte), jusqu'à 32 joueurs par salon.
+- Le ticket temps réel est délivré par le Worker (`POST /api/realtime/ticket`) uniquement pour la même origine, avec un code de salon validé et sans donnée sensible.
+
 ## Contenu
 
 - **3 chansons** : Warm Up (112 BPM), Neon Rush (140 BPM), FreeBuff Frenzy (168 BPM)
+- **Multijoueur VS** en salons avec de vrais joueurs (Community)
+- **Anglais / Français** dans les Options
+- Aperçu Discord soigné (balises Open Graph + image `og.jpg` 1200x630)
 - Notes adverses automatiques, barre de vie, score, combo, précision, notes Sick / Good / Bad / Miss
 - Rangs S, A, B, C, D (et F en cas de défaite)
 - Meilleurs scores et pseudo sauvegardés en `localStorage`
@@ -49,7 +65,9 @@ Les protections appliquées :
   Toutes les données affichées (pseudo, score, textes) passent par `textContent`.
 - **Pseudo nettoyé** : suppression des caractères `<>"'`&\/` et des caractères de contrôle, longueur limitée à 16 caractères.
   Le pseudo n'est jamais interprété comme du HTML.
-- **Worker à liste blanche** : seuls 6 fichiers sont servis (`/`, `index.html`, `style.css`, `game.js`, `favicon.svg`, `menu-bg.svg`, `manifest.webmanifest`).
+- **Worker à liste blanche** : seuls les fichiers du jeu sont servis (`/`, `index.html`, `style.css`, `game.js`, `favicon.svg`, `menu-bg.svg`, `og.jpg`, `manifest.webmanifest`).
+  Le seul autre point d'entrée est `POST /api/realtime/ticket` : même origine obligatoire, JSON uniquement, corps limité à 1024 octets, code de salon `[A-Z0-9]{4}` validé, identifiant invité aléatoire, aucune donnée personnelle stockée.
+- **Noms des autres joueurs traités comme non fiables** : nettoyés puis affichés uniquement via `textContent`/`createElement` (jamais de HTML).
   Les chemins avec `..`, `\`, octets nuls ou `//` sont refusés (403). Les pages d'erreur sont en texte brut sans donnée utilisateur.
 - **En-têtes de durcissement** : `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`,
   `Permissions-Policy` (caméra, micro, géolocalisation, paiement, USB désactivés), `Cross-Origin-Opener-Policy`, `Cross-Origin-Resource-Policy`, `Strict-Transport-Security`.
@@ -66,9 +84,13 @@ freebuff-night-funkin/
 │   ├── index.html
 │   ├── style.css
 │   ├── game.js          moteur, rendu canvas, audio Web Audio
+│   ├── game.js          moteur, rendu canvas, audio, i18n, multijoueur
+│   ├── realtime.js      client temps réel (salons VS)
 │   ├── favicon.svg
 │   ├── menu-bg.svg      fond du menu (croquis rose)
+│   ├── og.jpg           image d'aperçu Discord (1200x630)
 │   └── manifest.webmanifest
+├── freebuff-realtime/   fichiers temps réel générés par Freebuff Sites (référence locale)
 ├── public/              build minifié déployé (index.html, style.css, game.js, ...)
 ├── worker.js            Worker Cloudflare : fichiers autorisés + en-têtes de sécurité
 ├── freebuff-site.json   manifeste de déploiement Freebuff Sites

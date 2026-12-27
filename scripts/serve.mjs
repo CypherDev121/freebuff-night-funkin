@@ -11,9 +11,10 @@ const TYPES = {
   '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.svg': 'image/svg+xml',
+  '.jpg': 'image/jpeg',
   '.webmanifest': 'application/manifest+json',
 };
-const FILES = new Set(['/index.html', '/style.css', '/game.js', '/favicon.svg', '/menu-bg.svg', '/manifest.webmanifest']);
+const FILES = new Set(['/index.html', '/style.css', '/game.js', '/favicon.svg', '/menu-bg.svg', '/og.jpg', '/manifest.webmanifest']);
 const SECURITY = {
   'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; manifest-src 'self'; connect-src 'self'; media-src 'self' blob:; worker-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
   'X-Content-Type-Options': 'nosniff',

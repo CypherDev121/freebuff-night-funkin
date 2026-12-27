@@ -1,7 +1,8 @@
 // FreeBuff Night Funkin' - Worker de production (Cloudflare Workers / Freebuff Sites)
-// Role : servir uniquement les fichiers du jeu, avec des en-tetes de securite stricts (anti-XSS).
+// Role : servir uniquement les fichiers du jeu avec des en-tetes de securite stricts (anti-XSS),
+// et delivrer des tickets temps reel pour les salons VS publics (Community).
 
-const FILES = new Set(['/index.html', '/style.css', '/game.js', '/favicon.svg', '/menu-bg.svg', '/manifest.webmanifest']);
+const FILES = new Set(['/index.html', '/style.css', '/game.js', '/favicon.svg', '/menu-bg.svg', '/og.jpg', '/manifest.webmanifest']);
 
 const CSP = [
   "default-src 'none'",
@@ -19,6 +20,8 @@ const CSP = [
   "frame-ancestors 'none'",
 ].join('; ');
 
+const ROOM_RE = /^[A-Z0-9]{4}$/;
+
 function text(message, status, extra) {
   const h = new Headers({
     'Content-Type': 'text/plain; charset=utf-8',
@@ -28,6 +31,18 @@ function text(message, status, extra) {
   });
   if (extra) for (const k in extra) h.set(k, extra[k]);
   return new Response(message, { status, headers: h });
+}
+
+function json(value, status) {
+  return new Response(JSON.stringify(value), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'private, no-store',
+      'X-Content-Type-Options': 'nosniff',
+      'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
+    },
+  });
 }
 
 function harden(res, method, path) {
@@ -46,16 +61,68 @@ function harden(res, method, path) {
   return new Response(method === 'HEAD' ? null : res.body, { status: res.status, headers: h });
 }
 
+/* ---------------- Temps reel : ticket de salon (Community VS) ---------------- */
+function cleanName(raw) {
+  let s = typeof raw === 'string' ? raw : '';
+  s = s.replace(/[\u0000-\u001f\u007f<>"'`&\\/]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16);
+  return s || 'GUEST';
+}
+
+function guestId() {
+  const a = new Uint8Array(12);
+  crypto.getRandomValues(a);
+  let s = 'guest-';
+  for (let i = 0; i < a.length; i++) s += a[i].toString(16).padStart(2, '0');
+  return s;
+}
+
+async function ticket(request, env, url) {
+  if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
+  // Meme origine uniquement : le navigateur envoie Origin sur un POST fetch.
+  if (request.headers.get('Origin') !== url.origin) return json({ error: 'forbidden' }, 403);
+  const ct = (request.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
+  if (ct !== 'application/json') return json({ error: 'json_required' }, 415);
+  let body;
+  try {
+    const raw = await request.text();
+    if (raw.length > 1024) return json({ error: 'too_large' }, 413);
+    body = JSON.parse(raw);
+  } catch (e) {
+    return json({ error: 'bad_json' }, 400);
+  }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return json({ error: 'bad_body' }, 400);
+  const room = typeof body.room === 'string' ? body.room.toUpperCase() : '';
+  if (!ROOM_RE.test(room)) return json({ error: 'bad_room' }, 400);
+  // Le pseudo n'est jamais transmis au hub : il voyage dans la presence, nettoye cote client.
+  if (body.name !== undefined && cleanName(body.name) === 'GUEST' && typeof body.name === 'string' && body.name.length > 0 && !cleanName(body.name)) {
+    return json({ error: 'bad_name' }, 400);
+  }
+  if (!env.REALTIME) return json({ error: 'unavailable' }, 503);
+  try {
+    const hub = env.REALTIME.get(env.REALTIME.idFromName('hub'));
+    const res = await hub.fetch(new Request('https://realtime/ticket', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ room: 'fnf-' + room, userId: guestId(), origin: url.origin, publish: true, presence: true }),
+    }));
+    if (!res.ok) return json({ error: 'unavailable' }, 503);
+    const tk = await res.json();
+    return json({ websocketUrl: tk.websocketUrl, expiresAt: tk.expiresAt }, 200);
+  } catch (e) {
+    return json({ error: 'unavailable' }, 503);
+  }
+}
+
 export default {
   async fetch(request, env) {
     const method = request.method;
-    if (method !== 'GET' && method !== 'HEAD') return text('405 Method Not Allowed', 405, { Allow: 'GET, HEAD' });
-
     let url;
     try { url = new URL(request.url); } catch { return text('400 Bad Request', 400); }
-
     let path;
     try { path = decodeURIComponent(url.pathname); } catch { return text('400 Bad Request', 400); }
+    if (path === '/api/realtime/ticket') return ticket(request, env, url);
+
+    if (method !== 'GET' && method !== 'HEAD') return text('405 Method Not Allowed', 405, { Allow: 'GET, HEAD' });
 
     // Refus des traversals, octets nuls, antislashs et doubles slashs.
     if (path.includes('\0') || path.includes('\\') || path.includes('..') || path.includes('//')) {
