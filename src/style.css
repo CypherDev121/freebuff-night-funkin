@@ -77,6 +77,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* --- Langues et multijoueur (Community) --- */
 .langbtn{padding:.6vmin 1.6vmin;border-radius:.8vmin;border:.3vmin solid rgba(255,255,255,.5);background:rgba(50,8,40,.85);color:#fff;font:inherit;font-weight:800;font-size:.9em;position:relative;z-index:2}
 .langbtn.on{background:#ffe600;color:#0d0d12;border-color:#0d0d12}
+.keys{display:flex;flex-wrap:wrap;gap:.7vmin;align-items:center;justify-content:center;position:relative;z-index:2;max-width:64vw}
+.keybtn{display:flex;flex-direction:column;align-items:center;min-width:6.4vmin;padding:.4vmin 1.1vmin;border-radius:.8vmin;border:.3vmin solid rgba(255,255,255,.5);background:rgba(50,8,40,.85);color:#fff;font:inherit;font-weight:800;cursor:pointer}
+.keybtn small{font-size:.6em;opacity:.85;line-height:1}
+.keybtn b{font-size:1em;line-height:1.15}
+.keybtn.on{border-color:#ffe600}
+.keybtn.listen{background:#ffe600;color:#0d0d12;border-color:#0d0d12}
 .comm-box{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:1.6vmin;max-width:90%}
 .comm-msg{font-size:clamp(10px,1.8vmin,18px);font-weight:700;color:#fff;text-shadow:0 .2vmin 0 rgba(0,0,0,.45);min-height:1.2em;margin:0}
 .comm-note{font-size:clamp(8px,1.4vmin,14px);color:#ffe3f1;opacity:.9}

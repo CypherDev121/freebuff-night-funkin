@@ -31,6 +31,7 @@ npm run dev
 
 - Site en **anglais par défaut**.
 - **Français** disponible dans **Options → Language** (boutons EN / FR), choix mémorisé.
+- **Touches personnalisables** dans **Options → Controls** : clique une touche (Gauche, Bas, Haut, Droite) puis appuie sur la nouvelle touche (ex. D F J K). Défaut : flèches + A S W D. Bouton RESET pour revenir au défaut, choix mémorisé.
 
 ## Multijoueur (Community)
 

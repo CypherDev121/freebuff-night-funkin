@@ -33,7 +33,8 @@ import { connectRealtime } from './realtime.js';
   const I18N = {
     en: {
       play: 'PLAY', songs: 'SONGS', community: 'COMMUNITY', vsTag: 'VS MULTIPLAYER', options: 'OPTIONS', credits: 'CREDITS',
-      hint: '↑↓ + Enter · Arrows or A S W D in game · Esc: pause',
+      hint: '↑↓ + Enter · {keys} in game · Esc: pause', keysDefault: 'Arrows or A S W D',
+      controls: 'Controls', keyLeft: 'Left', keyDown: 'Down', keyUp: 'Up', keyRight: 'Right', keyReset: 'RESET',
       back: 'BACK', diffEasy: 'Easy', diffMedium: 'Medium', diffHard: 'Hard',
       nickname: 'Nickname', namePh: 'PLAYER', speed: 'Note speed', language: 'Language',
       cred1: "FreeBuff Night Funkin' — free rhythm game, open source, MIT license.",
@@ -55,7 +56,8 @@ import { connectRealtime } from './realtime.js';
     },
     fr: {
       play: 'JOUER', songs: 'CHANSONS', community: 'COMMUNAUTÉ', vsTag: 'MULTI VS', options: 'OPTIONS', credits: 'CRÉDITS',
-      hint: '↑↓ + Entrée · Flèches ou A S W D en jeu · Échap : pause',
+      hint: '↑↓ + Entrée · {keys} en jeu · Échap : pause', keysDefault: 'Flèches ou A S W D',
+      controls: 'Touches', keyLeft: 'Gauche', keyDown: 'Bas', keyUp: 'Haut', keyRight: 'Droite', keyReset: 'DÉFAUT',
       back: 'RETOUR', diffEasy: 'Facile', diffMedium: 'Moyen', diffHard: 'Difficile',
       nickname: 'Pseudo', namePh: 'JOUEUR', speed: 'Vitesse des notes', language: 'Langue',
       cred1: "FreeBuff Night Funkin' — jeu de rythme gratuit, open source, licence MIT.",
@@ -91,6 +93,7 @@ import { connectRealtime } from './realtime.js';
     refreshPlaySub();
     refreshCommTexts();
     renderLobbyPlayers();
+    refreshKeys();
   }
   function setLang(l) {
     LANG = l === 'fr' ? 'fr' : 'en';
@@ -1096,11 +1099,58 @@ import { connectRealtime } from './realtime.js';
     draw();
   }
 
+  /* ---------------- Touches personnalisables (Options) ---------------- */
+  // KEYS = null : clavier par defaut (fleches + A S W D). Sinon 4 codes de touches.
+  const DEF_KEYS = ['ArrowLeft', 'ArrowDown', 'ArrowUp', 'ArrowRight'];
+  const DEF_MAP = [['ArrowLeft', 0], ['ArrowDown', 1], ['ArrowUp', 2], ['ArrowRight', 3], ['KeyA', 0], ['KeyS', 1], ['KeyW', 2], ['KeyD', 3]];
+  const KEY_OK = /^[A-Za-z0-9]{1,20}$/;
+  let KEYS = null, KEYMAP = new Map(), bindLane = -1;
+  function keyLabel(c) {
+    if (c === 'ArrowLeft') return '←';
+    if (c === 'ArrowDown') return '↓';
+    if (c === 'ArrowUp') return '↑';
+    if (c === 'ArrowRight') return '→';
+    if (c === 'Space') return 'SPACE';
+    if (c.indexOf('Key') === 0) return c.slice(3);
+    if (c.indexOf('Digit') === 0) return c.slice(5);
+    if (c.indexOf('Numpad') === 0) return 'NUM' + c.slice(6);
+    return c.toUpperCase().slice(0, 6);
+  }
+  function applyKeys() {
+    KEYMAP = new Map();
+    if (KEYS) { for (let i = 0; i < 4; i++) KEYMAP.set(KEYS[i], i); }
+    else { for (let i = 0; i < DEF_MAP.length; i++) KEYMAP.set(DEF_MAP[i][0], DEF_MAP[i][1]); }
+  }
+  function refreshHint() {
+    const keys = KEYS ? KEYS.map(keyLabel).join(' ') : t('keysDefault');
+    $('mHint').textContent = t('hint').replace('{keys}', keys);
+  }
+  function refreshKeys() {
+    const b = document.querySelectorAll('.keybtn');
+    for (let i = 0; i < b.length; i++) {
+      b[i].classList.toggle('on', !!KEYS);
+      b[i].classList.toggle('listen', bindLane === i);
+      b[i].querySelector('b').textContent = bindLane === i ? '...' : keyLabel(KEYS ? KEYS[i] : DEF_KEYS[i]);
+    }
+    refreshHint();
+  }
+  function setKey(lane, code) {
+    if (!KEY_OK.test(code) || code === 'Escape') return;
+    const k = KEYS ? KEYS.slice() : DEF_KEYS.slice();
+    const old = k[lane];
+    for (let i = 0; i < 4; i++) if (i !== lane && k[i] === code) k[i] = old;
+    k[lane] = code;
+    KEYS = k;
+    store.set('keys', JSON.stringify(k));
+    applyKeys();
+  }
+  function resetKeys() {
+    KEYS = null;
+    store.set('keys', '');
+    applyKeys();
+  }
+
   /* ---------------- Evenements ---------------- */
-  const KEYMAP = new Map([
-    ['ArrowLeft', 0], ['ArrowDown', 1], ['ArrowUp', 2], ['ArrowRight', 3],
-    ['KeyA', 0], ['KeyS', 1], ['KeyW', 2], ['KeyD', 3],
-  ]);
 
   function bind() {
     $('songList').addEventListener('click', (e) => {
@@ -1130,6 +1180,17 @@ import { connectRealtime } from './realtime.js';
     $('btnBack').addEventListener('click', closeSub);
     $('langEn').addEventListener('click', () => setLang('en'));
     $('langFr').addEventListener('click', () => setLang('fr'));
+    const kb = document.querySelectorAll('.keybtn');
+    for (let i = 0; i < kb.length; i++) kb[i].addEventListener('click', () => { bindLane = i; refreshKeys(); });
+    $('btnKeyReset').addEventListener('click', () => { bindLane = -1; resetKeys(); refreshKeys(); });
+    window.addEventListener('keydown', (e) => {
+      if (bindLane < 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.code !== 'Escape') setKey(bindLane, e.code);
+      bindLane = -1;
+      refreshKeys();
+    }, true);
     $('btnCreate').addEventListener('click', () => { commMsg(''); connectRoom(genCode(), true); });
     $('btnJoin').addEventListener('click', () => {
       const code = ($('joinCode').value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -1215,6 +1276,15 @@ import { connectRealtime } from './realtime.js';
     G.speed = isFinite(sv) ? Math.max(0.8, Math.min(1.6, sv)) : 1;
     $('speed').value = String(G.speed);
     $('speedVal').textContent = G.speed.toFixed(2).replace(/0$/, '').replace(/\.0$/, '') + 'x';
+    try {
+      const raw = store.get('keys', '');
+      if (raw) {
+        const a = JSON.parse(raw);
+        const ok = Array.isArray(a) && a.length === 4 && new Set(a).size === 4 && a.every((c) => typeof c === 'string' && KEY_OK.test(c) && c !== 'Escape');
+        KEYS = ok ? a : null;
+      }
+    } catch (e) { KEYS = null; }
+    applyKeys();
     bind();
     applyLang();
     selectMenu(0);
