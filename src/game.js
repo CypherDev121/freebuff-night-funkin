@@ -34,7 +34,7 @@ import { connectRealtime } from './realtime.js';
     en: {
       play: 'PLAY', songs: 'SONGS', community: 'COMMUNITY', vsTag: 'VS MULTIPLAYER', options: 'OPTIONS', credits: 'CREDITS',
       hint: '↑↓ + Enter · {keys} in game · Esc: pause', keysDefault: 'Arrows or A S W D',
-      controls: 'Controls', keyLeft: 'Left', keyDown: 'Down', keyUp: 'Up', keyRight: 'Right', keyReset: 'RESET',
+      controls: 'CONTROLS', optPlayer: 'PLAYER', optKeys: 'Keys', optSiteLang: 'Site language', keyLeft: 'Left', keyDown: 'Down', keyUp: 'Up', keyRight: 'Right', keyReset: 'RESET',
       back: 'BACK', diffEasy: 'Easy', diffMedium: 'Medium', diffHard: 'Hard',
       nickname: 'Nickname', namePh: 'PLAYER', speed: 'Note speed', language: 'Language',
       cred1: "FreeBuff Night Funkin' — free rhythm game, open source, MIT license.",
@@ -57,7 +57,7 @@ import { connectRealtime } from './realtime.js';
     fr: {
       play: 'JOUER', songs: 'CHANSONS', community: 'COMMUNAUTÉ', vsTag: 'MULTI VS', options: 'OPTIONS', credits: 'CRÉDITS',
       hint: '↑↓ + Entrée · {keys} en jeu · Échap : pause', keysDefault: 'Flèches ou A S W D',
-      controls: 'Touches', keyLeft: 'Gauche', keyDown: 'Bas', keyUp: 'Haut', keyRight: 'Droite', keyReset: 'DÉFAUT',
+      controls: 'CONTRÔLES', optPlayer: 'JOUEUR', optKeys: 'Touches', optSiteLang: 'Langue du site', keyLeft: 'Gauche', keyDown: 'Bas', keyUp: 'Haut', keyRight: 'Droite', keyReset: 'DÉFAUT',
       back: 'RETOUR', diffEasy: 'Facile', diffMedium: 'Moyen', diffHard: 'Difficile',
       nickname: 'Pseudo', namePh: 'JOUEUR', speed: 'Vitesse des notes', language: 'Langue',
       cred1: "FreeBuff Night Funkin' — jeu de rythme gratuit, open source, licence MIT.",
