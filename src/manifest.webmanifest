@@ -1,0 +1,11 @@
+{
+  "name": "FreeBuff Night Funkin'",
+  "short_name": "FreeBuff Funkin",
+  "description": "Jeu de rythme open source : tape les flèches en rythme contre Ruby.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#1a1026",
+  "theme_color": "#ff2e97",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
