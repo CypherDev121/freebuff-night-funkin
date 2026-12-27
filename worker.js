@@ -56,7 +56,7 @@ function harden(res, method, path) {
   h.set('Cross-Origin-Resource-Policy', 'same-origin');
   h.set('Cross-Origin-Embedder-Policy', 'require-corp');
   h.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
-  h.set('Cache-Control', path === '/index.html' ? 'no-cache' : 'public, max-age=3600');
+  h.set('Cache-Control', 'no-cache');
   h.delete('X-Powered-By');
   return new Response(method === 'HEAD' ? null : res.body, { status: res.status, headers: h });
 }
